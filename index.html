@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+    <title>Eres la Pieza Clave | Comfamiliar</title>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0c111d;
+            overflow: hidden; /* Previene el scroll para mantener el efecto */
+        }
+        #scene {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+        }
+        .layer {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            transition: transform 0.1s ease-out;
+        }
+        #background-grid {
+            background-image:
+                linear-gradient(to right, rgba(45, 212, 191, 0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(45, 212, 191, 0.08) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: pan-grid 60s linear infinite;
+        }
+        @keyframes pan-grid {
+            from { background-position: 0 0; }
+            to { background-position: -500px -500px; }
+        }
+        .form-container-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+        .form-card {
+            background: rgba(22, 29, 47, 0.6);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(45, 212, 191, 0.2);
+            animation: float-in 1s ease-out forwards;
+            opacity: 0;
+            max-height: 90vh; /* Limita la altura de la tarjeta */
+            display: flex;
+            flex-direction: column;
+        }
+        @keyframes float-in {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .input-field {
+            background: rgba(12, 17, 29, 0.5);
+            border: 1px solid rgba(45, 212, 191, 0.3);
+            transition: all 0.3s ease;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: #2dd4bf;
+            box-shadow: 0 0 15px rgba(45, 212, 191, 0.3);
+        }
+        .submit-button {
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .submit-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(45, 212, 191, 0.4);
+        }
+        .loader {
+            border-top-color: #ffffff;
+            animation: spinner 1.5s linear infinite;
+        }
+        @keyframes spinner { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        .bg-puzzle {
+            position: absolute;
+            color: rgba(45, 212, 191, 0.07);
+            animation: drift 40s infinite linear alternate;
+        }
+        @keyframes drift {
+            from { transform: rotate(0deg) translate(20px, -20px); }
+            to { transform: rotate(360deg) translate(-20px, 20px); }
+        }
+        /* **CORRECCIÓN:** Ocultar la barra de desplazamiento visualmente */
+        .form-content-scroll {
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none;  /* Internet Explorer 10+ */
+        }
+        .form-content-scroll::-webkit-scrollbar {
+            width: 0;
+            height: 0;
+        }
+    </style>
+</head>
+<body class="text-gray-200">
+
+    <div id="scene">
+        <!-- Capa del Fondo (se mueve menos) -->
+        <div class="layer" data-depth="0.1">
+            <div id="background-grid" class="w-full h-full"></div>
+        </div>
+        <!-- Capa de Puzles Decorativos (se mueve un poco más) -->
+        <div class="layer" data-depth="0.2">
+            <!-- Piezas de puzle existentes -->
+            <svg class="bg-puzzle" style="width: 200px; top: 10%; left: 5%; animation-duration: 55s;" viewBox="0 0 24 24" fill="currentColor"><path d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z" /></svg>
+            <svg class="bg-puzzle" style="width: 150px; top: 70%; right: 10%; animation-duration: 65s;" viewBox="0 0 24 24" fill="currentColor"><path d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z" /></svg>
+            
+            <!-- **NUEVAS PIEZAS DE PUZLE** -->
+            <svg class="bg-puzzle" style="width: 80px; top: 50%; left: 20%; animation-duration: 75s;" viewBox="0 0 24 24" fill="currentColor"><path d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z" /></svg>
+            <svg class="bg-puzzle" style="width: 120px; top: 20%; right: 15%; animation-duration: 45s;" viewBox="0 0 24 24" fill="currentColor"><path d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z" /></svg>
+            <svg class="bg-puzzle" style="width: 180px; top: 85%; left: 30%; animation-duration: 60s;" viewBox="0 0 24 24" fill="currentColor"><path d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z" /></svg>
+
+        </div>
+        <!-- Capa del Formulario (se mueve más) -->
+        <div class="layer form-container-wrapper" data-depth="0.4">
+            <div class="form-card w-full max-w-xl shadow-2xl rounded-2xl">
+                <div class="p-8 md:p-12 overflow-y-auto form-content-scroll">
+                    <div id="form-container">
+                        <div class="text-center mb-8">
+                            <img src="https://www.comfamiliar.com/wp-content/uploads/2020/12/Logo-Comfamiiar-horizontalcolor.png" alt="Logo Comfamiliar" class="mx-auto h-16 w-auto mb-6">
+                            <h1 class="text-4xl md:text-5xl font-bold text-white" style="font-family: 'Space Grotesk', sans-serif;">Eres la Pieza Clave</h1>
+                            <p class="text-teal-300 mt-2">Tu perspectiva construye nuestro mañana.</p>
+                        </div>
+
+                        <form id="surveyForm" class="space-y-5">
+                            <div>
+                                <label for="documento" class="block text-sm font-medium text-gray-400 mb-1">Número de Documento</label>
+                                <input type="number" id="documento" name="documento" required class="input-field w-full px-4 py-3 rounded-lg">
+                            </div>
+                            <div>
+                                <label for="nombres" class="block text-sm font-medium text-gray-400 mb-1">Nombres y Apellidos</label>
+                                <input type="text" id="nombres" name="nombres" required class="input-field w-full px-4 py-3 rounded-lg">
+                            </div>
+                            <div>
+                                <label for="palabra" class="block text-sm font-medium text-gray-400 mb-1">Define a Comfamiliar en una palabra</label>
+                                <input type="text" id="palabra" name="palabra" required class="input-field w-full px-4 py-3 rounded-lg">
+                            </div>
+                            <div>
+                                <label for="sentimiento" class="block text-sm font-medium text-gray-400 mb-1">¿Qué sentimiento te genera ser parte de Comfamiliar?</label>
+                                <textarea id="sentimiento" name="sentimiento" rows="2" required class="input-field w-full px-4 py-3 rounded-lg"></textarea>
+                            </div>
+                            <div>
+                                <label for="queTeHaceSentir" class="block text-sm font-medium text-gray-400 mb-1">¿Qué te hace sentir parte de Comfamiliar?</label>
+                                <textarea id="queTeHaceSentir" name="queTeHaceSentir" rows="2" required class="input-field w-full px-4 py-3 rounded-lg"></textarea>
+                            </div>
+                            <div>
+                                <button type="button" id="submit-button" class="submit-button w-full flex items-center justify-center py-3 px-4 mt-4 border border-transparent rounded-lg text-lg font-semibold text-white bg-teal-500 hover:bg-teal-400">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z" /></svg>
+                                    <span id="button-text">Encajar mi Pieza</span>
+                                    <div id="button-loader" class="loader ease-linear rounded-full border-2 border-t-2 border-gray-200 h-6 w-6 hidden"></div>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    <div id="message-container" class="hidden text-center"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.addEventListener('load', function() {
+            // --- Lógica del Efecto Parallax ---
+            const scene = document.getElementById('scene');
+            scene.addEventListener('mousemove', function(e) {
+                const layers = scene.querySelectorAll('.layer');
+                const x = (window.innerWidth - e.pageX * 2) / 100;
+                const y = (window.innerHeight - e.pageY * 2) / 100;
+                
+                layers.forEach(layer => {
+                    const depth = layer.getAttribute('data-depth');
+                    const moveX = x * depth;
+                    const moveY = y * depth;
+                    layer.style.transform = `translateX(${moveX}px) translateY(${moveY}px)`;
+                });
+            });
+
+            // --- Lógica del Formulario ---
+            const form = document.getElementById('surveyForm');
+            const submitButton = document.getElementById('submit-button');
+            const buttonText = document.getElementById('button-text');
+            const buttonLoader = document.getElementById('button-loader');
+            const formContainer = document.getElementById('form-container');
+            const messageContainer = document.getElementById('message-container');
+
+            submitButton.addEventListener('click', function() {
+                if (!form.checkValidity()) {
+                    form.reportValidity();
+                    return;
+                }
+                if (typeof google === 'undefined' || !google.script || !google.script.run) {
+                    showMessage('Error de Configuración', 'No se pudo comunicar con el servidor. Por favor, refresca la página.', 'text-red-400');
+                    return;
+                }
+                setLoading(true);
+                const formData = {
+                    documento: form.elements.documento.value,
+                    nombres: form.elements.nombres.value,
+                    palabra: form.elements.palabra.value,
+                    sentimiento: form.elements.sentimiento.value,
+                    queTeHaceSentir: form.elements.queTeHaceSentir.value,
+                };
+                google.script.run
+                    .withSuccessHandler(handleSuccess)
+                    .withFailureHandler(handleError)
+                    .submitForm(formData);
+            });
+
+            function handleSuccess(responseString) {
+                const response = JSON.parse(responseString);
+                setLoading(false);
+                if (response.success) {
+                    showMessage('¡Pieza Encajada!', response.message, 'text-teal-300');
+                    form.reset();
+                } else {
+                    showMessage('¡Atención!', response.message, 'text-yellow-400');
+                }
+            }
+
+            function handleError(error) {
+                setLoading(false);
+                showMessage('Error de Conexión', 'No se pudo registrar tu respuesta. Por favor, inténtalo de nuevo.', 'text-red-400');
+            }
+
+            function setLoading(isLoading) {
+                if (isLoading) {
+                    submitButton.disabled = true;
+                    buttonText.parentElement.querySelector('svg').classList.add('hidden');
+                    buttonText.classList.add('hidden');
+                    buttonLoader.classList.remove('hidden');
+                } else {
+                    submitButton.disabled = false;
+                    buttonText.parentElement.querySelector('svg').classList.remove('hidden');
+                    buttonText.classList.remove('hidden');
+                    buttonLoader.classList.add('hidden');
+                }
+            }
+            
+            function showMessage(title, message, colorClass) {
+                const formContent = document.querySelector('.form-card > div');
+                formContent.innerHTML = `
+                    <div class="text-center" style="animation: fadeIn 0.5s ease-out;">
+                        <svg class="mx-auto h-16 w-16 ${colorClass}" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                        <h2 class="text-4xl font-bold text-white mt-4" style="font-family: 'Space Grotesk', sans-serif;">${title}</h2>
+                        <p class="text-gray-300 mt-2">${message}</p>
+                    </div>
+                `;
+            }
+        });
+    </script>
+</body>
+</html>
